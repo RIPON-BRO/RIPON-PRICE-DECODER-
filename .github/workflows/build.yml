@@ -1,25 +1,21 @@
-name: Build Ripon Price Decoder V7.1 APK
+name: Build Ripon Price Decoder V7.1
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'RiponPriceDecoder_V7_1_Logo_Fast_Source.zip'
+      - 'RiponPriceDecoder_V7_1_Final_Source.zip'
       - '.github/workflows/build.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: write
-
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -36,26 +32,20 @@ jobs:
       - name: Install Android SDK packages
         shell: bash
         run: |
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
           if [ -z "$SDKMANAGER" ]; then
-            echo "Android sdkmanager was not found"
+            echo "Android sdkmanager not found"
             exit 1
           fi
           yes | bash "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
           bash "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+            "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract Android project
-        run: |
-          test -f RiponPriceDecoder_V7_1_Logo_Fast_Source.zip
-          unzip -q RiponPriceDecoder_V7_1_Logo_Fast_Source.zip -d project
-          test -f project/RiponPriceDecoderAndroid/app/src/main/assets/index.html
+      - name: Extract source
+        run: unzip -q RiponPriceDecoder_V7_1_Final_Source.zip -d project
 
-      - name: Build Debug APK
-        run: |
-          gradle --no-daemon -p project/RiponPriceDecoderAndroid assembleDebug
+      - name: Build debug APK
+        run: gradle --no-daemon -p project/RiponPriceDecoderAndroid assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
