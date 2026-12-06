@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'RiponPriceDecoderAndroid_Source.zip'
+      - 'RiponPriceDecoderAndroid_Source_Logo_Fix.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -49,7 +49,7 @@ jobs:
 
       - name: Extract Android Project
         run: |
-          unzip -q RiponPriceDecoderAndroid_Source.zip -d project
+          unzip -q RiponPriceDecoderAndroid_Source_Logo_Fix.zip -d project
 
       - name: Build Debug APK
         run: |
